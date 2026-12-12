@@ -23,5 +23,43 @@
  "robustness_value_zero": 0.013564117380469776,
  "robustness_value_threshold": 0.08687134653728397,
  "r2_outcome_velocity": 0.001383567394823839,
- "r2_treatment_velocity": 0.008877749094185016
+ "r2_treatment_velocity": 0.008877749094185016,
+ "robustness_for_figure": [
+  {
+   "label": "Main estimate",
+   "source_label": "Baseline: Pooled DiD, 2022 vs 2017-2020",
+   "estimate": 0.0013478112347881134,
+   "se": 0.002662432446386413
+  },
+  {
+   "label": "Leaving out 2017, the year the groups differed most",
+   "source_label": "Drop 2017",
+   "estimate": 0.001962132314853446,
+   "se": 0.0028758150955043226
+  },
+  {
+   "label": "Spin beyond what throwing hard explains",
+   "source_label": "Spin rate beyond velocity",
+   "estimate": 0.0025083324467524357,
+   "se": 0.002620055667599539
+  },
+  {
+   "label": "Allowing hard throwers their own 2022 change",
+   "source_label": "Control: velocity x post",
+   "estimate": 0.002406076339029794,
+   "se": 0.0026975601603880404
+  },
+  {
+   "label": "Only seasons with 150+ hitters faced",
+   "source_label": "Higher outcome floor",
+   "estimate": 0.0012080051771942222,
+   "se": 0.002845915504978488
+  },
+  {
+   "label": "Spin on fastballs, sliders and curveballs",
+   "source_label": "Spin rate: four-seam, slider and curveball spin",
+   "estimate": 0.0010242869890275848,
+   "se": 0.0026754074392068353
+  }
+ ]
 }
