@@ -1,0 +1,23 @@
+{
+ "question": "Did MLB's 2021 crackdown on grip substances raise the runs high-spin-rate pitchers allow?",
+ "design": "Difference-in-differences with continuous exposure, pitcher and year fixed effects",
+ "estimand": "change in xwOBA allowed from 2017-2020 to 2022, per SD of pre-crackdown four-seam spin rate",
+ "estimate": 0.0013478112347881134,
+ "se": 0.002662432446386413,
+ "n": 1996,
+ "dof": 1374.0,
+ "unit": "xwOBA allowed per SD of spin rate",
+ "woba_scale": 1.259,
+ "runs_per_win": 9.524,
+ "bf_starter": 610,
+ "bf_reliever": 210,
+ "threshold_runs": 5.0,
+ "threshold_xwoba": 0.010319672131147541,
+ "spin_sd_rpm": 166.8981285001303,
+ "spin_rate_min_sd": -2.7790479555464005,
+ "spin_rate_max_sd": 2.913907806471155,
+ "robustness_value_zero": 0.013564117380469776,
+ "robustness_value_threshold": 0.08687134653728397,
+ "r2_outcome_velocity": 0.001383567394823839,
+ "r2_treatment_velocity": 0.008877749094185016
+}
