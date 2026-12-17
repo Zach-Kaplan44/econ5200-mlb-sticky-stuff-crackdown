@@ -26,28 +26,35 @@ def weighted_mean(data, value, weight, group_cols):
   sums = d.groupby(group_cols)[["value_x_weight", weight]].sum()
   return sums["value_x_weight"] / sums[weight]
 
-def add_exposure_by_year(data, years, var="exposure"):
-  """Adds one column per year, exp_(year): exposure (SD above average) in that season, 0 otherwise.
-  Leaves the reference year out of years, and returns the new data and column names.
+def exposure_col(period):
+  """Column name for exposure in one period. exp_2022 for a season, exp_2021_5 for a partial season."""
+  p = float(period)
+  label = str(int(p)) if p.is_integer() else str(p).replace(".", "_")
+  return f"exp_{label}"
+
+def add_exposure_by_year(data, periods, var="exposure", time="year"):
+  """Adds one column per period, exposure in that period, 0 otherwise.
+  Leave the reference period out of periods. time is the column holding the period.
+  "year" for seasons, or "period" once 2021 is split. Returns new data and column names
   """
   out = data.copy()
   cols = []
-  for y in years:
-    col = f"exp_{y}"
-    out[col] = out[var] * (out["year"] == y)
+  for p in periods:
+    col = exposure_col(p)
+    out[col] = out[var] * (out[time] == p)
     cols.append(col)
   return out, cols
 
-def add_exposure_post(data, post_years, name="exp_post", var="exposure"):
-  """Add one column: exposure in any of post_years, 0 otherwise. For the pooled DiD and placebos."""
+def add_exposure_post(data, post_periods, name="exp_post", var="exposure", time="year"):
+  """Add one column: exposure in any of post_periods, 0 otherwise. For the pooled DiD and placebos."""
   out = data.copy()
-  out[name] = out[var] * out["year"].isin(post_years)
+  out[name] = out[var] * out[time].isin(post_periods)
   return out, [name]
 
 def fit_twfe(data, treatment_cols, control_cols=(), outcome="xwoba", weight="pa", unit="player_id", time="year", cluster=True):
   """Weighted regression of the outcome on the treatment columns, any controls, plus unit and time fixed effects,
   weighted by weight, with SE clustered by unit.
-  
+
   Cluster=False gives ordinary iid SEs
   """
   cols = [*treatment_cols, *control_cols]
@@ -69,13 +76,13 @@ def summarize(result, coef, bf=None, label=None):
     out.update({"runs": to_runs(est, bf), "runs_low": to_runs(lo, bf), "runs_high": to_runs(hi, bf)})
   return out
 
-def event_table(result, years, ref_year = 2019):
-  """Event-study coefficients by year, with reference year set to 0, for plotting."""
-  rows = [{"year": ref_year, "estimate": 0.0, "ci_low": 0.0, "ci_high": 0.0}]
-  for y in years:
-    s = summarize(result, f"exp_{y}")
-    rows.append({"year": y, "estimate": s["estimate"], "ci_low": s["ci_low"], "ci_high": s["ci_high"]})
-  return pd.DataFrame(rows).sort_values("year").set_index("year")
+def event_table(result, periods, ref_period = 2019):
+  """Event-study coefficients by period, with reference period set to 0, for plotting."""
+  rows = [{"period": ref_period, "estimate": 0.0, "ci_low": 0.0, "ci_high": 0.0}]
+  for p in periods:
+    s = summarize(result, exposure_col(p))
+    rows.append({"period": p, "estimate": s["estimate"], "ci_low": s["ci_low"], "ci_high": s["ci_high"]})
+  return pd.DataFrame(rows).sort_values("period").set_index("period")
 
 def cluster_se_ratio(fit_iid, fit_clustered, param):
   """How many times larger the clustered SE is than the iid one."""
